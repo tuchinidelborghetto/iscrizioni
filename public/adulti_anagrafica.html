@@ -5245,68 +5245,81 @@
 					};
 				}
 
-				window.apriSchedaDaTicketTrovatoEseguineIstanziamento(fonte);
+				await window.apriSchedaDaTicketTrovatoEseguineIstanziamento(fonte);
 
 			} catch (e) {
 				console.error("Errore apertura anagrafica da ticket:", e);
 			}
 		};
 
-		window.apriSchedaDaTicketTrovatoEseguineIstanziamento = function(datiTicketGrezzi) {
+		window.apriSchedaDaTicketTrovatoEseguineIstanziamento = async function(datiTicketGrezzi) {
 			if (!personaTrovataDaTicketCache) return;
 
 			// SE L'ANAGRAFICA ESISTE GIÀ NEL DATABASE:
 			if (personaTrovataDaTicketCache.id !== 'temp_nuovo') {
-				// 1. Apriamo la scheda esistente caricando ESATTAMENTE i dati del DB (senza spianare nulla!)
-				apriModaleEsistente(personaTrovataDaTicketCache);
+				// 1. Apriamo la scheda esistente attendendo il caricamento completo dal DB
+				await apriModaleEsistente(personaTrovataDaTicketCache);
 
-				// 2. Dopo l'apertura, evidenziamo con un bordo arancione (.campo-diverso-ticket) 
-				// i campi in cui il ticket ha un valore DIVERSO da quello salvato nel DB.
-				setTimeout(() => {
-					document.querySelectorAll('.campo-diverso-ticket').forEach(el => el.classList.remove('campo-diverso-ticket'));
+				document.querySelectorAll('.campo-diverso-ticket').forEach(el => el.classList.remove('campo-diverso-ticket'));
 
-					const dataNascitaTicketFormattata = formattaDataPerInputDate(datiTicketGrezzi.dataNascita || datiTicketGrezzi.data_nascita || "");
-					const scadenzaDocTicketFormattata = formattaDataPerInputDate(datiTicketGrezzi.scadenzaDocumento || "");
-					
-					const campiDaConfrontare = {
-						'editTelefono': datiTicketGrezzi.telefono,
-						'editMail': datiTicketGrezzi.email,
-						'editCodiceFiscale': datiTicketGrezzi.codiceFiscale || datiTicketGrezzi.codice_fiscale,
-						'editLuogoNascita': datiTicketGrezzi.luogoNascita || datiTicketGrezzi.luogo_nascita,
-						'editDataNascita': dataNascitaTicketFormattata,
-						'editIndirizzo': datiTicketGrezzi.indirizzo,
-						'editCitta': datiTicketGrezzi.citta || datiTicketGrezzi.cittaResidenza,
-						'editCap': datiTicketGrezzi.cap || datiTicketGrezzi.capResidenza,
-						'editTipoDocumento': datiTicketGrezzi.tipoDocumento,
-						'editNumeroDocumento': datiTicketGrezzi.numeroDocumento,
-						'editScadenzaDocumento': scadenzaDocTicketFormattata
-					};
-					
-					const sessoDb = document.querySelector('input[name="editSesso"]:checked')?.value || "";
-					const sessoTk = String(datiTicketGrezzi.sesso || "").toUpperCase();
-					if (sessoTk && sessoDb !== sessoTk) {
-						const bloccoSesso = document.querySelector('input[name="editSesso"]')?.closest('div');
+				const dataNascitaTicketFormattata = formattaDataPerInputDate(datiTicketGrezzi.dataNascita || datiTicketGrezzi.data_nascita || "");
+				const scadenzaDocTicketFormattata = formattaDataPerInputDate(datiTicketGrezzi.scadenzaDocumento || "");
+				
+				const campiDaAggiornare = {
+					'editTelefono': datiTicketGrezzi.telefono,
+					'editMail': datiTicketGrezzi.email,
+					'editCodiceFiscale': (datiTicketGrezzi.codiceFiscale || datiTicketGrezzi.codice_fiscale || "").toUpperCase(),
+					'editLuogoNascita': datiTicketGrezzi.luogoNascita || datiTicketGrezzi.luogo_nascita,
+					'editDataNascita': dataNascitaTicketFormattata,
+					'editIndirizzo': datiTicketGrezzi.indirizzo,
+					'editCitta': datiTicketGrezzi.citta || datiTicketGrezzi.cittaResidenza,
+					'editCap': datiTicketGrezzi.cap || datiTicketGrezzi.capResidenza,
+					'editTipoDocumento': mappaTipoDocumento(datiTicketGrezzi.tipoDocumento),
+					'editNumeroDocumento': (datiTicketGrezzi.numeroDocumento || "").toUpperCase(),
+					'editScadenzaDocumento': scadenzaDocTicketFormattata
+				};
+				
+				// Aggiorna sesso se presente sul ticket e diverso dal DB
+				const sessoDb = document.querySelector('input[name="editSesso"]:checked')?.value || "";
+				const sessoTk = String(datiTicketGrezzi.sesso || "").trim().toUpperCase();
+				if ((sessoTk === 'M' || sessoTk === 'F') && sessoDb !== sessoTk) {
+					const radioSesso = document.querySelector(`input[name="editSesso"][value="${sessoTk}"]`);
+					if (radioSesso) {
+						radioSesso.checked = true;
+						window.gestisciSelezioneSesso();
+						const bloccoSesso = radioSesso.closest('div');
 						if (bloccoSesso) bloccoSesso.classList.add('campo-diverso-ticket');
 					}
+				}
 
-					for (let [idCampo, valoreTicket] of Object.entries(campiDaConfrontare)) {
-						if (valoreTicket !== undefined && valoreTicket !== null && String(valoreTicket).trim() !== "") {
-							const elementoInput = document.getElementById(idCampo);
-							if (elementoInput) {
-								let valoreDb = String(elementoInput.value || "").trim().toLowerCase();
-								let valoreTk = String(valoreTicket).trim().toLowerCase();
-								
-								if (valoreDb !== valoreTk) {
-									elementoInput.classList.add('campo-diverso-ticket');
-								}
+				// Compila/aggiorna i campi con i valori validi del ticket ed evidenzia quelli modificati
+				for (let [idCampo, valoreTicket] of Object.entries(campiDaAggiornare)) {
+					const valStr = String(valoreTicket || "").trim();
+					if (valStr !== "" && valStr.toLowerCase() !== "non specificato" && valStr.toLowerCase() !== "undefined" && valStr.toLowerCase() !== "null") {
+						const elementoInput = document.getElementById(idCampo);
+						if (elementoInput) {
+							let valoreDb = String(elementoInput.value || "").trim().toLowerCase();
+							let valoreTk = valStr.toLowerCase();
+							
+							if (valoreDb !== valoreTk) {
+								elementoInput.value = valStr;
+								elementoInput.classList.add('campo-diverso-ticket');
 							}
 						}
 					}
-				}, 150);
+				}
+
+				if (dataNascitaTicketFormattata) {
+					calcolaEImpostaEta(dataNascitaTicketFormattata);
+				}
+
+				// Ricalcola bordi rossi campi vuoti e abilita il pulsante "Salva Modifiche Anagrafica"
+				controllaCampiVuoti();
+				aggiornaStatoPulsanteSalva();
 
 			} else {
 				// SE È UN NUOVO SOGGETTO (NON PRESENTE NEL DB):
-				// Allora compiliamo i campi con i dati del ticket perché partiamo da zero.
+				// Compiliamo i campi con i dati del ticket partendo da zero.
 				document.getElementById('editIdPersona').value = "";
 				document.querySelectorAll('.campo-controllo, .campo-controllo-genitore').forEach(c => {
 					c.value = "";
@@ -5389,7 +5402,7 @@
 				assegnaSeValido('editCitta', personaTrovataDaTicketCache.citta || personaTrovataDaTicketCache.cittaResidenza);
 				assegnaSeValido('editCap', personaTrovataDaTicketCache.cap || personaTrovataDaTicketCache.capResidenza);
 				assegnaSeValido('editMail', personaTrovataDaTicketCache.mail);
-				assegnaSeValido('editTipoDocumento', personaTrovataDaTicketCache.tipo_documento);
+				assegnaSeValido('editTipoDocumento', mappaTipoDocumento(personaTrovataDaTicketCache.tipo_documento));
 				assegnaSeValido('editNumeroDocumento', personaTrovataDaTicketCache.numero_documento);
 				assegnaSeValido('editScadenzaDocumento', personaTrovataDaTicketCache.scadenza_documento);
 
@@ -5402,6 +5415,7 @@
 				aggiornaStatoPulsanteSalva();
 			}
 		};
+
 		
 		// Funzione di utilità locale per verificare se un valore è valido e non vuoto o "Non specificato"
 		function assegnaSeValido(idElemento, valoreTicket) {
