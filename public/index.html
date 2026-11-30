@@ -3,7 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Tuchini del Borghetto - Menu Rapido</title>
+    <title>Tuchini del Borghetto - Area Riservata</title>
+    
+    <!-- Firebase SDK v8 (compatibile con lo stile standard) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
     <style>
         * { box-sizing: border-box; }
         body { 
@@ -26,88 +32,115 @@
             max-width: 420px; 
             width: 100%; 
             margin: auto; 
-            border: 1px solid rgba(0,0,0,0.02);
         }
-        
-        .logo-aziendale { max-width: 140px; height: auto; margin-bottom: 12px; }
-        h2 { font-size: 22px; color: #111827; font-weight: 700; margin-top: 0; margin-bottom: 6px; }
-        .sottotitolo { font-size: 14px; color: #6b7280; margin-bottom: 28px; line-height: 1.4; }
-
-        /* Contenitore dei pulsanti */
-        .menu-container {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        /* Stile sobrio: grigio chiaro con contorno scuro */
-        .btn-menu {
+        .logo-aziendale { max-width: 140px; height: auto; margin-bottom: 16px; }
+        h2 { font-size: 20px; color: #111827; font-weight: 700; margin: 0 0 8px 0; }
+        p { font-size: 14px; color: #6b7280; margin: 0 0 24px 0; }
+        .btn-login {
             width: 100%;
-            background: #f8fafc; 
-            color: #1f2937; 
-            border: 1.5px solid #cbd5e1; 
-            font-weight: 600; 
+            background: #1f2937;
+            color: white;
+            border: none;
+            font-weight: 600;
             font-size: 15px;
-            cursor: pointer; 
-            min-height: 50px; 
+            cursor: pointer;
+            min-height: 50px;
             border-radius: 14px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02); 
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
+            transition: background 0.2s;
         }
-        .btn-menu:hover {
-            background: #f1f5f9;
-            border-color: #475569;
-            color: #0f172a;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-        }
-        .btn-menu:active { 
-            transform: scale(0.98); 
-            background: #e2e8f0;
-        }
+        .btn-login:hover { background: #111827; }
+        .errore { color: #dc2626; font-size: 13px; margin-top: 16px; display: none; }
     </style>
 </head>
 <body>
 
-    <div class="card">
+    <div class="card" id="login-box">
         <img src="logotuchini.png" alt="Logo" class="logo-aziendale">
-        
-        <h2>Menu Rapido</h2>
-        <p class="sottotitolo"></p>
-
-        <div class="menu-container">
-            <!-- Pulsante 1 -->
-            <a href="https://iscrizionituchini.web.app/adulti_anagrafica.html" class="btn-menu btn-1" target="_blank">DB Adulti</a>
-            
-            <!-- Pulsante 2 -->
-            <a href="https://iscrizionituchini.web.app/bambini_anagrafica.html" class="btn-menu btn-2" target="_blank">DB Anni Verdi&Rossi</a>
-            
-            <!-- Pulsante 3 -->
-            <a href="https://iscrizionituchini.web.app/schermo.html" class="btn-menu btn-3" target="_blank">Monitor numeri</a>
-            
-            <!-- Pulsante 4 -->
-            <a href="https://iscrizionituchini.web.app/banco.html" class="btn-menu btn-4" target="_blank">Chiamata numeri</a>
-
-            <!-- Pulsante 6 -->
-            <a href="https://iscrizionituchini.web.app/cassa.html" class="btn-menu btn-6" target="_blank">Cassa</a>           
-        </div>
+        <h2>Accesso Riservato</h2>
+        <p id="stato-msg">Verifica credenziali in corso...</p>
+        <button id="btn-google" class="btn-login" style="display:none;" onclick="accediConGoogle()">Accedi con Google</button>
+        <div id="msg-errore" class="errore"></div>
     </div>
 
     <script>
-        document.getElementById('btnAccessoSpeciale').addEventListener('click', function(e) {
-            e.preventDefault(); // Blocca l'apertura immediata del link
-            const password = prompt("Inserisci la password per l'Accesso Speciale:");
-            
-            if (password === "1978") {
-                window.open(this.href, '_blank'); // Se corretta, apre la pagina in una nuova scheda
-            } else if (password !== null) {
-                alert("Password errata!"); // Se errata (e non premuto Annulla), avvisa l'utente
+        // INCOLLA QUI IL TUO firebaseConfig DEL PROGETTO "db-iscrizioni"
+        const firebaseConfig = {
+            apiKey: "LA_TUA_API_KEY",
+            authDomain: "db-iscrizioni.firebaseapp.com",
+            projectId: "db-iscrizioni",
+            storageBucket: "db-iscrizioni.appspot.com",
+            messagingSenderId: "...",
+            appId: "..."
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        function accediConGoogle() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            auth.signInWithPopup(provider).catch(err => {
+                mostraErrore("Errore durante il login: " + err.message);
+            });
+        }
+
+        function mostraErrore(testo) {
+            const el = document.getElementById("msg-errore");
+            el.textContent = testo;
+            el.style.display = "block";
+        }
+
+        // Funzione globale che le pagine caricate possono chiamare per cambiare vista o aprirla in nuova scheda
+        window.apriPaginaRiservata = async function(nomePagina, nuovaScheda = false) {
+            if (nuovaScheda) {
+                window.open("?view=" + encodeURIComponent(nomePagina), "_blank");
+                return;
             }
+            try {
+                const snap = await db.collection("app_views").doc(nomePagina).get();
+                if (!snap.exists) {
+                    alert("Pagina '" + nomePagina + "' non trovata.");
+                    return;
+                }
+                const dati = snap.data();
+
+                // Sostituisce l'intero documento HTML con quello scaricato da Firestore
+                document.open();
+                document.write(dati.html);
+                document.close();
+
+                // Se c'è un file JS separato salvato nel campo 'js', lo inietta ed esegue
+                if (dati.js && dati.js.trim() !== "") {
+                    setTimeout(() => {
+                        const s = document.createElement("script");
+                        s.textContent = dati.js;
+                        document.body.appendChild(s);
+                    }, 50);
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById("stato-msg").textContent = "Accesso negato.";
+                mostraErrore("Il tuo account non è abilitato ad accedere al gestionale.");
+            }
+        };
+
+        // Controllo automatico dello stato di login
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) {
+                document.getElementById("stato-msg").textContent = "Effettua l'accesso per continuare.";
+                document.getElementById("btn-google").style.display = "block";
+                return;
+            }
+
+            document.getElementById("stato-msg").textContent = "Caricamento area riservata...";
+            document.getElementById("btn-google").style.display = "none";
+
+            // Controlla se nell'URL c'è ?view=adulti (es. apertura in nuova scheda), altrimenti carica il menu ("menu")
+            const params = new URLSearchParams(window.location.search);
+            const vistaRichiesta = params.get("view") || "menu";
+            
+            await window.apriPaginaRiservata(vistaRichiesta, false);
         });
     </script>
-
 </body>
 </html>
