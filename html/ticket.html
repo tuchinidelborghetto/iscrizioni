@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tuchini del Borghetto - Iscrizioni 2027</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            text-align: center; 
+            padding: 20px 16px; 
+            background: #f4f7fc; 
+            color: #1f2937; 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            min-height: 100vh; 
+        }
+        .card { 
+            background: white; 
+            padding: 30px 22px; 
+            border-radius: 24px; 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06); 
+            max-width: 480px; 
+            width: 100%; 
+            margin: auto; 
+            border: 1px solid rgba(0,0,0,0.02);
+            text-align: left;
+        }
+        
+        .logo-aziendale { max-width: 140px; height: auto; margin-bottom: 12px; display: block; margin-left: auto; margin-right: auto; }
+        h2 { font-size: 22px; color: #111827; font-weight: 700; margin-top: 0; margin-bottom: 6px; text-align: center; }
+        .sottotitolo { font-size: 14px; color: #6b7280; margin-bottom: 24px; line-height: 1.4; text-align: center; }
+
+        label.campo-label { font-size: 12px; font-weight: 700; color: #4b5563; margin-top: 12px; display: block; }
+        input[type="text"], input[type="tel"], input[type="date"], input[type="email"], select { 
+            width: 100%; 
+            padding: 14px; 
+            margin-top: 4px; 
+            font-size: 15px; 
+            border-radius: 12px; 
+            border: 1.5px solid #e5e7eb; 
+            outline: none; 
+            background: #f9fafb;
+            transition: all 0.2s ease;
+            color: #1f2937;
+        }
+        input:focus, select:focus { 
+            border-color: #2563eb; 
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); 
+        }
+
+        .riga-doppia { display: flex; gap: 10px; }
+        .riga-doppia > div { flex: 1; }
+        
+        .delega-container { 
+            margin-top: 18px; 
+            font-size: 14px; 
+            font-weight: 500;
+            color: #4b5563;
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            cursor: pointer; 
+            background: #f9fafb;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1.5px solid #e5e7eb;
+        }
+        .delega-container input { width: 20px; height: 20px; margin: 0; cursor: pointer; accent-color: #2563eb; }
+
+        #containerDelegatoRiserva { display: none; margin-top: 10px; }
+        #containerDelegato { display: none; margin-top: 14px; background: #fefce8; padding: 16px; border-radius: 16px; border: 2px solid #fde047; }
+
+        .sezione-scelta, .sezione-sesso {
+            margin-top: 12px;
+            background: #f9fafb;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1.5px solid #e5e7eb;
+        }
+        .sezione-scelta label.campo-label, .sezione-sesso label.campo-label {
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+        .opzioni-scelta, .opzioni-sesso {
+            display: flex;
+            gap: 10px;
+        }
+        .opzione-radio {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1.5px solid #d1d5db;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .opzione-radio input { accent-color: #2563eb; cursor: pointer; }
+
+        button { 
+            width: 100%;
+            background: #2563eb; 
+            color: white; 
+            border: none; 
+            font-weight: 600; 
+            font-size: 16px;
+            cursor: pointer; 
+            min-height: 52px; 
+            border-radius: 14px;
+            margin-top: 20px;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3); 
+            transition: background 0.2s, transform 0.1s; 
+        }
+        button:active { background: #1d4ed8; transform: scale(0.98); }
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+        
+        #schermataForm { display: none; }
+        #schermataAttesa { display: none; background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%); border: 1px solid #fde68a; padding: 24px 16px; border-radius: 20px; margin-top: 10px; text-align: center; }
+        #schermataChiamata { display: none; background: linear-gradient(135deg, #dcfce7 0%, #f0fdf4 100%); border: 2px solid #86efac; padding: 28px 16px; border-radius: 20px; margin-top: 10px; color: #166534; text-align: center; }
+        #schermataIscritto { display: none; background: linear-gradient(135deg, #dcfce7 0%, #f0fdf4 100%); border: 1px solid #bbf7d0; padding: 28px 16px; border-radius: 20px; margin-top: 10px; color: #166534; text-align: center; }
+        #schermataPiena { display: none; background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%); border: 1px solid #fde68a; padding: 22px 16px; border-radius: 20px; margin-top: 10px; }
+        
+        .badge-numero {
+            background: white;
+            color: #2563eb;
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin: 8px 0;
+        }
+        .numero-evidenza { font-size: 36px; font-weight: 800; color: #1e3a8a; margin: 10px 0; letter-spacing: -1px; }
+        .turno-chiamata { font-size: 20px; font-weight: 700; color: #166534; margin-top: 10px; line-height: 1.4; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <img src="logotuchini.png" alt="Logo" class="logo-aziendale">
+        
+        <h2>Iscrizioni 2027</h2>
+        <p id="testoAvvisoCompilazione" class="sottotitolo">Approfitta dell'attesa per portarti avanti: inserisci i tuoi dati e velocizza l'iscrizione!
+			<br><br><strong style="color: #e63922;"> I dati verranno trasferiti automaticamente nel database, ti chiediamo la cortesia di compilarli con la massima attenzione!</strong>
+		</p>
+
+        <!-- FASE 1: Inserimento Dati Anagrafici -->
+        <div id="schermataForm">
+            <div class="riga-doppia">
+                <div>
+                    <label class="campo-label">Nome *</label>
+                    <input type="text" id="nomeUtente" placeholder="NOME" autocomplete="given-name" oninput="validaForm()">
+                </div>
+                <div>
+                    <label class="campo-label">Cognome *</label>
+                    <input type="text" id="cognomeUtente" placeholder="COGNOME" autocomplete="family-name" oninput="validaForm()">
+                </div>
+            </div>
+
+            <!-- DOMINIO GIÀ ISCRITTO -->
+            <div class="sezione-scelta">
+                <label class="campo-label">Già iscritto? *</label>
+                <div class="opzioni-scelta">
+                    <label class="opzione-radio"><input type="radio" name="giaIscrittoUtente" value="si" onclick="toggleCampiIscritto(true)"> Sì</label>
+                    <label class="opzione-radio"><input type="radio" name="giaIscrittoUtente" value="no" onclick="toggleCampiIscritto(false)" checked> No</label>
+                </div>
+            </div>
+
+            <!-- CONTENITORE SE GIÀ ISCRITTO -->
+            <div id="containerSoloCF" style="display: none;">
+                <label class="campo-label">Codice Fiscale *</label>
+                <input type="text" id="codiceFiscaleSolo" placeholder="Es. RSSMRA90A01E379X" style="text-transform: uppercase;" oninput="validaForm()">
+
+                <div class="riga-doppia">
+                    <div>
+                        <label class="campo-label">Data di Nascita *</label>
+                        <input type="date" id="dataNascitaSolo" onchange="validaForm()" oninput="validaForm()">
+                    </div>
+                    <div>
+                        <label class="campo-label">Email *</label>
+                        <input type="email" id="emailUtenteSolo" placeholder="nome@esempio.it" autocomplete="email" oninput="validaForm()">
+                    </div>
+                </div>
+
+                <label class="campo-label">Tipo Documento *</label>
+                <select id="tipoDocumentoUtenteSolo" onchange="validaForm()">
+                    <option value="">-- Seleziona documento --</option>
+                    <option value="Carta di Identità">Carta di Identità</option>
+                    <option value="Passaporto">Passaporto</option>
+                    <option value="Patente">Patente</option>
+                </select>
+
+                <div class="riga-doppia">
+                    <div>
+                        <label class="campo-label">Numero Documento *</label>
+                        <input type="text" id="numeroDocumentoUtenteSolo" placeholder="Es. CA12345AA" style="text-transform: uppercase;" oninput="validaForm()">
+                    </div>
+                    <div>
+                        <label class="campo-label">Scadenza Documento *</label>
+                        <input type="date" id="scadenzaDocumentoUtenteSolo" onchange="validaForm()" oninput="validaForm()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENITORE SE NON ISCRITTO (TUTTI I DATI) -->
+            <div id="containerDatiCompleti">
+                <div class="riga-doppia">
+                    <div>
+                        <label class="campo-label">Numero di Telefono *</label>
+                        <input type="tel" id="telefonoUtente" placeholder="Es. 3331234567" autocomplete="tel" oninput="validaForm()">
+                    </div>
+                    <div>
+                        <label class="campo-label">Email *</label>
+                        <input type="email" id="emailUtente" placeholder="nome@esempio.it" autocomplete="email" oninput="validaForm()">
+                    </div>
+                </div>
+
+                <div class="riga-doppia">
+                    <div>
+                        <label class="campo-label">Data di Nascita *</label>
+                        <input type="date" id="dataNascita" onchange="validaForm()" oninput="validaForm()">
+                    </div>
+                    <div>
+                        <label class="campo-label">Luogo di Nascita *</label>
+                        <input type="text" id="luogoNascita" placeholder="Es. Ivrea">
+                    </div>
+                </div>
+
+                <!-- SEZIONE SESSO (M / F) -->
+                <div class="sezione-sesso">
+                    <label class="campo-label">Sesso *</label>
+                    <div class="opzioni-sesso">
+                        <label class="opzione-radio"><input type="radio" name="sessoUtente" value="M" checked> Maschio (M)</label>
+                        <label class="opzione-radio"><input type="radio" name="sessoUtente" value="F"> Femmina (F)</label>
+                    </div>
+                </div>
+
+                <label class="campo-label">Codice Fiscale *</label>
+                <input type="text" id="codiceFiscale" placeholder="Es. RSSMRA90A01E379X" style="text-transform: uppercase;">
+
+                <label class="campo-label">Indirizzo di Residenza *</label>
+                <input type="text" id="indirizzo" placeholder="Via / Piazza e numero civico">
+
+                <div class="riga-doppia">
+                    <div>
+                        <label class="campo-label">Città *</label>
+                        <input type="text" id="cittaResidenza" placeholder="Città" oninput="validaForm()">
+                    </div>
+                    <div>
+                        <label class="campo-label">CAP *</label>
+                        <input type="text" id="capResidenza" placeholder="10015" oninput="validaForm()">
+                    </div>
+                </div>
+
+                <label class="campo-label">Tipo Documento *</label>
+                <select id="tipoDocumentoUtente" onchange="validaForm()">
+                    <option value="">-- Seleziona documento --</option>
+                    <option value="Carta di Identità">Carta di Identità</option>
+                    <option value="Passaporto">Passaporto</option>
+                    <option value="Patente">Patente</option>
+                </select>
+
+                <div class="riga-doppia">
+                    <div>
+                        <label class="campo-label">Numero Documento *</label>
+                        <input type="text" id="numeroDocumentoUtente" placeholder="Es. CA12345AA" style="text-transform: uppercase;" oninput="validaForm()">
+                    </div>
+                    <div>
+                        <label class="campo-label">Scadenza Documento *</label>
+                        <input type="date" id="scadenzaDocumentoUtente" onchange="validaForm()" oninput="validaForm()">
+                    </div>
+                </div>
+            </div>
+            
+            <label class="delega-container">
+                <input type="checkbox" id="checkDelega" onchange="toggleDelega()">
+                <span>Iscrizione con delega</span>
+            </label>
+
+            <div id="containerDelegato">
+                <div class="riga-doppia">
+                    <div>
+                        <label class="campo-label">Nome Delegante *</label>
+                        <input type="text" id="nomeDelegato" placeholder="NOME" autocomplete="off" oninput="validaForm()">
+                    </div>
+                    <div>
+                        <label class="campo-label">Cognome Delegante *</label>
+                        <input type="text" id="cognomeDelegato" placeholder="COGNOME" autocomplete="off" oninput="validaForm()">
+                    </div>
+                </div>
+
+                <!-- DOMINIO GIÀ ISCRITTO DELEGANTE -->
+                <div class="sezione-scelta">
+                    <label class="campo-label">Delegante già iscritto? *</label>
+                    <div class="opzioni-scelta">
+                        <label class="opzione-radio"><input type="radio" name="giaIscrittoDelegato" value="si" onclick="toggleCampiDelegato(true)"> Sì</label>
+                        <label class="opzione-radio"><input type="radio" name="giaIscrittoDelegato" value="no" onclick="toggleCampiDelegato(false)" checked> No</label>
+                    </div>
+                </div>
+
+                <!-- CONTENITORE DELEGANTE SOLO CF -->
+                <div id="containerDelegatoSoloCF" style="display: none;">
+                    <label class="campo-label">Codice Fiscale *</label>
+                    <input type="text" id="codiceFiscaleDelegatoSolo" placeholder="Es. RSSMRA90A01E379X" style="text-transform: uppercase;" oninput="validaForm()">
+
+                    <div class="riga-doppia">
+                        <div>
+                            <label class="campo-label">Data di Nascita *</label>
+                            <input type="date" id="dataNascitaDelegatoSolo" onchange="validaForm()" oninput="validaForm()">
+                        </div>
+                        <div>
+                            <label class="campo-label">Email *</label>
+                            <input type="email" id="emailDelegatoSolo" placeholder="nome@esempio.it" autocomplete="email" oninput="validaForm()">
+                        </div>
+                    </div>
+
+                    <label class="campo-label">Tipo Documento *</label>
+                    <select id="tipoDocumentoDelegatoSolo" onchange="validaForm()">
+                        <option value="">-- Seleziona documento --</option>
+                        <option value="Carta di Identità">Carta di Identità</option>
+                        <option value="Passaporto">Passaporto</option>
+                        <option value="Patente">Patente</option>
+                    </select>
+
+                    <div class="riga-doppia">
+                        <div>
+                            <label class="campo-label">Numero Documento *</label>
+                            <input type="text" id="numeroDocumentoDelegatoSolo" placeholder="Es. CA12345AA" style="text-transform: uppercase;" oninput="validaForm()">
+                        </div>
+                        <div>
+                            <label class="campo-label">Scadenza Documento *</label>
+                            <input type="date" id="scadenzaDocumentoDelegatoSolo" onchange="validaForm()" oninput="validaForm()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTENITORE DELEGANTE DATI COMPLETI -->
+                <div id="containerDelegatoDatiCompleti">
+                    <div class="riga-doppia">
+                        <div>
+                            <label class="campo-label">Numero di Telefono *</label>
+                            <input type="tel" id="telefonoDelegato" placeholder="Es. 3331234567" autocomplete="tel" oninput="validaForm()">
+                        </div>
+                        <div>
+                            <label class="campo-label">Email *</label>
+                            <input type="email" id="emailDelegato" placeholder="nome@esempio.it" autocomplete="email" oninput="validaForm()">
+                        </div>
+                    </div>
+
+                    <div class="riga-doppia">
+                        <div>
+                            <label class="campo-label">Data di Nascita *</label>
+                            <input type="date" id="dataNascitaDelegato" onchange="validaForm()" oninput="validaForm()">
+                        </div>
+                        <div>
+                            <label class="campo-label">Luogo di Nascita *</label>
+                            <input type="text" id="luogoNascitaDelegato" placeholder="Es. Ivrea">
+                        </div>
+                    </div>
+
+                    <div class="sezione-sesso">
+                        <label class="campo-label">Sesso *</label>
+                        <div class="opzioni-sesso">
+                            <label class="opzione-radio"><input type="radio" name="sessoDelegato" value="M" checked> M</label>
+                            <label class="opzione-radio"><input type="radio" name="sessoDelegato" value="F"> F</label>
+                        </div>
+                    </div>
+
+                    <label class="campo-label">Codice Fiscale *</label>
+                    <input type="text" id="codiceFiscaleDelegato" placeholder="Es. RSSMRA90A01E379X" style="text-transform: uppercase;">
+
+                    <label class="campo-label">Indirizzo di Residenza *</label>
+                    <input type="text" id="indirizzoDelegato" placeholder="Via / Piazza e numero civico">
+
+                    <div class="riga-doppia">
+                        <div>
+                            <label class="campo-label">Città *</label>
+                            <input type="text" id="cittaResidenzaDelegato" placeholder="Città">
+                        </div>
+                        <div>
+                            <label class="campo-label">CAP *</label>
+                            <input type="text" id="capResidenzaDelegato" placeholder="10015">
+                        </div>
+                    </div>
+
+                    <label class="campo-label">Tipo Documento *</label>
+                    <select id="tipoDocumentoDelegato" onchange="validaForm()">
+                        <option value="">-- Seleziona documento --</option>
+                        <option value="Carta di Identità">Carta di Identità</option>
+                        <option value="Passaporto">Passaporto</option>
+                        <option value="Patente">Patente</option>
+                    </select>
+
+                    <div class="riga-doppia">
+                        <div>
+                            <label class="campo-label">Numero Documento *</label>
+                            <input type="text" id="numeroDocumentoDelegato" placeholder="Es. CA12345AA" style="text-transform: uppercase;" oninput="validaForm()">
+                        </div>
+                        <div>
+                            <label class="campo-label">Scadenza Documento *</label>
+                            <input type="date" id="scadenzaDocumentoDelegato" onchange="validaForm()" oninput="validaForm()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="btnInvia" onclick="registraInCoda()" disabled>Prendi il Numero</button>
+        </div>
+
+        <!-- LISTA DI RISERVA -->
+        <div id="schermataPiena">
+            <h3 style="margin-top:0; color: #b45309; text-align: center; font-size: 18px;">⚠️ Raggiunto il numero massimo di iscritti</h3>
+            <p style="font-size: 13px; line-height: 1.4; margin-bottom: 16px;">Siamo al completo. Puoi iscriverti alla <strong>lista di riserva</strong>. Se dovessero liberarsi dei posti ti contatteremo!</p>
+            
+            <div class="riga-doppia">
+                <div>
+                    <label class="campo-label">Nome *</label>
+                    <input type="text" id="nomeUtenteRiserva" placeholder="Nome" autocomplete="given-name" oninput="validaRiserva()">
+                </div>
+                <div>
+                    <label class="campo-label">Cognome *</label>
+                    <input type="text" id="cognomeUtenteRiserva" placeholder="Cognome" autocomplete="family-name" oninput="validaRiserva()">
+                </div>
+            </div>
+            
+            <label class="campo-label">Numero di Telefono *</label>
+            <input type="tel" id="telefonoUtenteRiserva" placeholder="Numero di telefono" autocomplete="tel" oninput="validaRiserva()">
+
+            <button id="btnInviaRiserva" onclick="registraInRiserva()" style="background: #d97706; margin-top: 18px;" disabled>Inserisci nominativo</button>
+        </div>
+
+        <!-- FASE 2: In Attesa -->
+        <div id="schermataAttesa">
+            <p style="margin:0; font-size: 15px; color: #78350f;">Ciao <span id="marioNome" style="font-weight:700;"></span>,</p>
+            <div id="avvisoDelay" style="display: none; background: #fee2e2; border: 1.5px solid #fca5a5; color: #991b1b; padding: 12px; border-radius: 12px; margin: 12px 0; font-size: 13px; line-height: 1.4;">
+				<strong>⏳ Non sei arrivato in tempo alla cassa!</strong><br>
+				Sei stato rimesso in coda e verrai richiamato a breve.
+			</div>
+			<div id="mioNumeroBiglietto" class="badge-numero">Il tuo biglietto è il N° -</div>
+            <div class="numero-evidenza" id="personeDavanti">...</div>
+            <p style="font-size: 13px; color: #92400e; margin-bottom:0; line-height: 1.4;">Tieni questa pagina aperta per rimanere sempre aggiornato. <br><br><strong>Quando verrai chiamato ti serviranno i seguenti documenti: <br>carta di identità <br>codice fiscale.</strong><br>Tienili a portata di mano!</p>
+        </div>
+
+        <!-- FASE 3: Turno Arrivato -->
+        <div id="schermataChiamata">
+            <h3 style="margin-top:0; color: #166534; font-size: 24px;">📢 È IL TUO TURNO!</h3>
+            <div class="turno-chiamata"><span id="nomeChiamato" style="font-weight: 800;"></span> <span style="font-size: 20px; font-weight: 200; color: #15803d;">prepara modulistica, documenti e presentati in cassa con il numero <span id="numeroChiamato" style="font-weight: 700;"></span></span></div>
+        </div>
+
+        <!-- FASE 4: Iscrizione Effettuata -->
+        <div id="schermataIscritto">
+            <h3 style="margin-top:0; color: #166534; font-size: 20px;">🟢 ISCRIZIONE COMPLETATA</h3>
+            <p style="font-size: 14px; line-height: 1.5; color: #166534;">Complimenti <span id="nomeUtenteIscritto" style="font-weight: 700;"></span>!<br>I tuoi dati sono stati acquisiti con successo.</p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+        import { getDatabase, ref, push, set, onValue, get, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
+
+        function formattaDataIT(rawDate) {
+            if (!rawDate) return "";
+            const parti = rawDate.split('-');
+            if (parti.length === 3) {
+                return `${parti[2]}.${parti[1]}.${parti[0]}`;
+            }
+            return rawDate;
+        }
+
+        window.toggleCampiIscritto = function(giaIscritto) {
+            document.getElementById('containerSoloCF').style.display = giaIscritto ? 'block' : 'none';
+            document.getElementById('containerDatiCompleti').style.display = giaIscritto ? 'none' : 'block';
+            validaForm();
+        };
+
+        window.toggleCampiDelegato = function(giaIscritto) {
+            document.getElementById('containerDelegatoSoloCF').style.display = giaIscritto ? 'block' : 'none';
+            document.getElementById('containerDelegatoDatiCompleti').style.display = giaIscritto ? 'none' : 'block';
+            validaForm();
+        };
+
+        window.toggleDelega = function() {
+            const check = document.getElementById('checkDelega').checked;
+            document.getElementById('containerDelegato').style.display = check ? 'block' : 'none';
+            if (!check) {
+                document.getElementById('nomeDelegato').value = '';
+                document.getElementById('cognomeDelegato').value = '';
+                document.getElementById('codiceFiscaleDelegatoSolo').value = '';
+            } 
+            validaForm();
+        };
+
+        window.validaForm = function() {
+            const nome = document.getElementById('nomeUtente').value.trim();
+            const cognome = document.getElementById('cognomeUtente').value.trim();
+            const giaIscrittoRadio = document.querySelector('input[name="giaIscrittoUtente"]:checked');
+            const giaIscritto = giaIscrittoRadio ? giaIscrittoRadio.value === 'si' : false;
+
+            if (!nome || !cognome) {
+                document.getElementById('btnInvia').disabled = true;
+                return;
+            }
+
+            if (giaIscritto) {
+                const cfSolo = document.getElementById('codiceFiscaleSolo').value.trim();
+                const dataSolo = document.getElementById('dataNascitaSolo').value;
+                const emailSolo = document.getElementById('emailUtenteSolo').value.trim();
+                const tipoDocSolo = document.getElementById('tipoDocumentoUtenteSolo').value;
+                const numDocSolo = document.getElementById('numeroDocumentoUtenteSolo').value.trim();
+                const scadDocSolo = document.getElementById('scadenzaDocumentoUtenteSolo').value;
+
+                if (cfSolo.length < 16 || !dataSolo || !emailSolo || !tipoDocSolo || !numDocSolo || !scadDocSolo) {
+                    document.getElementById('btnInvia').disabled = true;
+                    return;
+                }
+            } else {
+                const telefono = document.getElementById('telefonoUtente').value.trim();
+                const email = document.getElementById('emailUtente').value.trim();
+                const dataNascita = document.getElementById('dataNascita').value;
+                const citta = document.getElementById('cittaResidenza').value.trim();
+                const cap = document.getElementById('capResidenza').value.trim();
+                const tipoDoc = document.getElementById('tipoDocumentoUtente').value;
+                const numDoc = document.getElementById('numeroDocumentoUtente').value.trim();
+                const scadDoc = document.getElementById('scadenzaDocumentoUtente').value;
+                
+                if (!telefono || !email || !dataNascita || !citta || !cap || !tipoDoc || !numDoc || !scadDoc) {
+                    document.getElementById('btnInvia').disabled = true;
+                    return;
+                }
+            }
+
+            const conDelega = document.getElementById('checkDelega').checked;
+            if (conDelega) {
+                const nomeDel = document.getElementById('nomeDelegato').value.trim();
+                const cognomeDel = document.getElementById('cognomeDelegato').value.trim();
+                const giaIscrittoDelRadio = document.querySelector('input[name="giaIscrittoDelegato"]:checked');
+                const giaIscrittoDel = giaIscrittoDelRadio ? giaIscrittoDelRadio.value === 'si' : false;
+
+                if (!nomeDel || !cognomeDel) {
+                    document.getElementById('btnInvia').disabled = true;
+                    return;
+                }
+
+                if (giaIscrittoDel) {
+                    const cfDelSolo = document.getElementById('codiceFiscaleDelegatoSolo').value.trim();
+                    const dataDelSolo = document.getElementById('dataNascitaDelegatoSolo').value;
+                    const emailDelSolo = document.getElementById('emailDelegatoSolo').value.trim();
+                    const tipoDocDelSolo = document.getElementById('tipoDocumentoDelegatoSolo').value;
+                    const numDocDelSolo = document.getElementById('numeroDocumentoDelegatoSolo').value.trim();
+                    const scadDocDelSolo = document.getElementById('scadenzaDocumentoDelegatoSolo').value;
+
+                    if (cfDelSolo.length < 16 || !dataDelSolo || !emailDelSolo || !tipoDocDelSolo || !numDocDelSolo || !scadDocDelSolo) {
+                        document.getElementById('btnInvia').disabled = true;
+                        return;
+                    }
+                } else {
+                    const telDel = document.getElementById('telefonoDelegato').value.trim();
+                    const emailDel = document.getElementById('emailDelegato').value.trim();
+                    const dataDel = document.getElementById('dataNascitaDelegato').value;
+                    const tipoDocDel = document.getElementById('tipoDocumentoDelegato').value;
+                    const numDocDel = document.getElementById('numeroDocumentoDelegato').value.trim();
+                    const scadDocDel = document.getElementById('scadenzaDocumentoDelegato').value;
+
+                    if (!telDel || !emailDel || !dataDel || !tipoDocDel || !numDocDel || !scadDocDel) {
+                        document.getElementById('btnInvia').disabled = true;
+                        return;
+                    }
+                }
+            }
+
+            document.getElementById('btnInvia').disabled = false;
+        };
+
+        window.validaRiserva = function() {
+            const nome = document.getElementById('nomeUtenteRiserva').value.trim();
+            const cognome = document.getElementById('cognomeUtenteRiserva').value.trim();
+            const telefono = document.getElementById('telefonoUtenteRiserva').value.trim();
+            const btn = document.getElementById('btnInviaRiserva');
+            btn.disabled = (!nome || !cognome || !telefono);
+        };
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCKfb2IDqE-y4Ln_1tUIYm09VVMqRRruvQ",
+            authDomain: "ticketdispensertuchini.firebaseapp.com",
+            databaseURL: "https://ticketdispensertuchini-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "ticketdispensertuchini",
+            storageBucket: "ticketdispensertuchini.firebasestorage.app",
+            messagingSenderId: "582164145424",
+            appId: "1:582164145424:web:41a6df5056265e19ddf195"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const codaRef = ref(db, 'coda');
+        const limiteRef = ref(db, 'config/limiteMassimo');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const tokenUrl = urlParams.get('t');
+        const timestampUrl = parseInt(urlParams.get('ts') || '0', 10);
+        const qidUrl = urlParams.get('qid');
+
+        const giaRegistrato = localStorage.getItem('coda_id_utente');
+        const tokenSessioneLocale = sessionStorage.getItem('qr_verificato');
+
+        function bloccaAccesso(motivo) {
+            document.body.innerHTML = `<div class="card"><h2 style="color: #dc2626;">⚠️ Accesso non consentito</h2><p>${motivo}</p></div>`;
+        }
+
+        function caricaFormODisponibilita() {
+            onValue(limiteRef, (limiteSnapshot) => {
+                const limiteMax = limiteSnapshot.val() || 10;
+                onValue(codaRef, (codaSnapshot) => {
+                    if (localStorage.getItem('coda_id_utente')) return;
+                    const data = codaSnapshot.val();
+                    let postiOccupati = 0;
+                    if (data) {
+                        Object.keys(data).forEach(id => {
+                            if ((data[id].stato || 'attesa') !== 'riserva') postiOccupati += data[id].delega ? 2 : 1;
+                        });
+                    }
+                    if (postiOccupati >= limiteMax) {
+                        document.getElementById('schermataForm').style.display = 'none';
+                        document.getElementById('schermataPiena').style.display = 'block';
+                    } else {
+                        document.getElementById('schermataPiena').style.display = 'none';
+                        document.getElementById('schermataForm').style.display = 'block';
+                    }
+                }, { onlyOnce: true });
+            }, { onlyOnce: true });
+        }
+
+        if (giaRegistrato) {
+            attivaModalitaAttesa(giaRegistrato, localStorage.getItem('coda_nome_utente'));
+        } else if (tokenSessioneLocale === 'true') {
+            caricaFormODisponibilita();
+        } else {
+            const diffTempo = Date.now() - timestampUrl;
+            const qrValido = (tokenUrl === 'tuchini2027' && qidUrl && diffTempo >= 0 && diffTempo < 20000);
+
+            if (!qrValido) {
+                bloccaAccesso("Inquadra il QR code ufficiale in sede per accedere.");
+                throw new Error("Accesso bloccato.");
+            }
+
+            const qrRef = ref(db, `qr_usati/${qidUrl}`);
+            get(qrRef).then((snap) => {
+                if (snap.exists()) {
+                    bloccaAccesso("Questo QR code è già stato utilizzato. Attendi il prossimo QR code sullo schermo (ogni 15 secondi).");
+                    return;
+                }
+
+                set(qrRef, serverTimestamp()).then(() => {
+                    sessionStorage.setItem('qr_verificato', 'true');
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                    caricaFormODisponibilita();
+                }).catch(() => {
+                    bloccaAccesso("Errore nella verifica del QR code. Riprova.");
+                });
+            });
+        }
+
+        window.registraInCoda = function() {
+            const btnInvia = document.getElementById('btnInvia');
+            btnInvia.disabled = true;
+            btnInvia.innerText = "Registrazione in corso...";
+
+            const nome = document.getElementById('nomeUtente').value.trim();
+            const cognome = document.getElementById('cognomeUtente').value.trim();
+            const giaIscritto = document.querySelector('input[name="giaIscrittoUtente"]:checked').value === 'si';
+
+            let datiUtente = {
+                nome: nome,
+                cognome: cognome,
+                giaIscritto: giaIscritto
+            };
+
+            if (giaIscritto) {
+                datiUtente.codiceFiscale = document.getElementById('codiceFiscaleSolo').value.trim().toUpperCase();
+                datiUtente.dataNascita = formattaDataIT(document.getElementById('dataNascitaSolo').value);
+                datiUtente.email = document.getElementById('emailUtenteSolo').value.trim().toLowerCase();
+                datiUtente.tipoDocumento = document.getElementById('tipoDocumentoUtenteSolo').value;
+                datiUtente.numeroDocumento = document.getElementById('numeroDocumentoUtenteSolo').value.trim().toUpperCase();
+                datiUtente.scadenzaDocumento = formattaDataIT(document.getElementById('scadenzaDocumentoUtenteSolo').value);
+            } else {
+                datiUtente.telefono = document.getElementById('telefonoUtente').value.trim();
+                datiUtente.email = document.getElementById('emailUtente').value.trim().toLowerCase();
+                datiUtente.dataNascita = formattaDataIT(document.getElementById('dataNascita').value);
+                datiUtente.luogoNascita = document.getElementById('luogoNascita').value.trim();
+                datiUtente.sesso = document.querySelector('input[name="sessoUtente"]:checked').value;
+                datiUtente.codiceFiscale = document.getElementById('codiceFiscale').value.trim().toUpperCase();
+                datiUtente.indirizzo = document.getElementById('indirizzo').value.trim();
+                datiUtente.citta = document.getElementById('cittaResidenza').value.trim();
+                datiUtente.cap = document.getElementById('capResidenza').value.trim();
+                datiUtente.tipoDocumento = document.getElementById('tipoDocumentoUtente').value;
+                datiUtente.numeroDocumento = document.getElementById('numeroDocumentoUtente').value.trim().toUpperCase();
+                datiUtente.scadenzaDocumento = formattaDataIT(document.getElementById('scadenzaDocumentoUtente').value);
+            }
+
+            const conDelega = document.getElementById('checkDelega').checked;
+            datiUtente.delega = conDelega;
+
+            if (conDelega) {
+                const nomeDel = document.getElementById('nomeDelegato').value.trim();
+                const cognomeDel = document.getElementById('cognomeDelegato').value.trim();
+                const giaIscrittoDel = document.querySelector('input[name="giaIscrittoDelegato"]:checked').value === 'si';
+
+                let datiDelegato = {
+                    nome: nomeDel,
+                    cognome: cognomeDel,
+                    giaIscritto: giaIscrittoDel
+                };
+
+                if (giaIscrittoDel) {
+                    datiDelegato.codiceFiscale = document.getElementById('codiceFiscaleDelegatoSolo').value.trim().toUpperCase();
+                    datiDelegato.dataNascita = formattaDataIT(document.getElementById('dataNascitaDelegatoSolo').value);
+                    datiDelegato.email = document.getElementById('emailDelegatoSolo').value.trim().toLowerCase();
+                    datiDelegato.tipoDocumento = document.getElementById('tipoDocumentoDelegatoSolo').value;
+                    datiDelegato.numeroDocumento = document.getElementById('numeroDocumentoDelegatoSolo').value.trim().toUpperCase();
+                    datiDelegato.scadenzaDocumento = formattaDataIT(document.getElementById('scadenzaDocumentoDelegatoSolo').value);
+                } else {
+                    datiDelegato.telefono = document.getElementById('telefonoDelegato').value.trim();
+                    datiDelegato.email = document.getElementById('emailDelegato').value.trim().toLowerCase();
+                    datiDelegato.dataNascita = formattaDataIT(document.getElementById('dataNascitaDelegato').value);
+                    datiDelegato.luogoNascita = document.getElementById('luogoNascitaDelegato').value.trim();
+                    datiDelegato.sesso = document.querySelector('input[name="sessoDelegato"]:checked').value;
+                    datiDelegato.codiceFiscale = document.getElementById('codiceFiscaleDelegato').value.trim().toUpperCase();
+                    datiDelegato.indirizzo = document.getElementById('indirizzoDelegato').value.trim();
+                    datiDelegato.citta = document.getElementById('cittaResidenzaDelegato').value.trim();
+                    datiDelegato.cap = document.getElementById('capResidenzaDelegato').value.trim();
+                    datiDelegato.tipoDocumento = document.getElementById('tipoDocumentoDelegato').value;
+                    datiDelegato.numeroDocumento = document.getElementById('numeroDocumentoDelegato').value.trim().toUpperCase();
+                    datiDelegato.scadenzaDocumento = formattaDataIT(document.getElementById('scadenzaDocumentoDelegato').value);
+                }
+
+                datiUtente.delegato = `${cognomeDel} ${nomeDel}`;
+                datiUtente.z_datiDelega = datiDelegato;
+            } else {
+                datiUtente.delegato = "";
+            }
+
+            Promise.all([get(limiteRef), get(codaRef)]).then(([limiteSnap, codaSnap]) => {
+                const limiteMax = limiteSnap.val() || 10;
+                const data = codaSnap.val() || {};
+
+                let postiOccupati = 0;
+                let cfDuplicato = false;
+                const cfUtente = datiUtente.codiceFiscale;
+                const cfDelegato = conDelega ? datiUtente.z_datiDelega.codiceFiscale : null;
+
+                let maxNum = 0;
+                Object.keys(data).forEach(id => {
+                    const item = data[id];
+                    if (!item) return;
+
+                    if (item.numero && item.numero > maxNum) maxNum = item.numero;
+
+                    const st = item.stato || 'attesa';
+                    if (st !== 'riserva') {
+                        postiOccupati += item.delega ? 2 : 1;
+                    }
+
+                    if (item.codiceFiscale === cfUtente || (item.z_datiDelega && item.z_datiDelega.codiceFiscale === cfUtente)) {
+                        cfDuplicato = true;
+                    }
+                    if (cfDelegato && (item.codiceFiscale === cfDelegato || (item.z_datiDelega && item.z_datiDelega.codiceFiscale === cfDelegato))) {
+                        cfDuplicato = true;
+                    }
+                });
+
+                if (cfDuplicato) {
+                    alert("Attenzione: questo Codice Fiscale risulta già inserito in coda!");
+                    btnInvia.disabled = false;
+                    btnInvia.innerText = "Prendi il Numero";
+                    return;
+                }
+
+                const postiRichiesti = conDelega ? 2 : 1;
+                if (postiOccupati + postiRichiesti > limiteMax) {
+                    alert("Spiacenti, gli ultimi posti disponibili sono appena terminati. Verrai reindirizzato alla lista di riserva.");
+                    document.getElementById('schermataForm').style.display = 'none';
+                    document.getElementById('schermataPiena').style.display = 'block';
+                    btnInvia.disabled = false;
+                    btnInvia.innerText = "Prendi il Numero";
+                    return;
+                }
+
+                const prossimoNumero = maxNum + 1;
+                const nuovoTicketRef = push(codaRef);
+                const ticketId = nuovoTicketRef.key;
+
+                set(nuovoTicketRef, {
+                    numero: prossimoNumero,
+                    ...datiUtente,
+                    timestamp: serverTimestamp(),
+                    stato: 'attesa'
+                }).then(() => {
+                    const nomeCompletoUI = `${cognome} ${nome}`;
+                    localStorage.setItem('coda_id_utente', ticketId);
+                    localStorage.setItem('coda_nome_utente', nomeCompletoUI);
+                    attivaModalitaAttesa(ticketId, nomeCompletoUI);
+                }).catch((err) => {
+                    alert("Salvataggio rifiutato dal server: " + err.message);
+                    btnInvia.disabled = false;
+                    btnInvia.innerText = "Prendi il Numero";
+                });
+
+            }).catch((err) => {
+                alert("Errore di lettura dati: " + err.message);
+                btnInvia.disabled = false;
+                btnInvia.innerText = "Prendi il Numero";
+            });
+        };
+        window.registraInRiserva = function() {
+            const nome = document.getElementById('nomeUtenteRiserva').value.trim();
+            const cognome = document.getElementById('cognomeUtenteRiserva').value.trim();
+            const telefono = document.getElementById('telefonoUtenteRiserva').value.trim();
+            if(!nome || !cognome || !telefono) return;
+
+            onValue(codaRef, (snapshot) => {
+                const data = snapshot.val();
+                let prossimoNumero = 1;
+                if (data) {
+                    let maxNum = 0;
+                    Object.keys(data).forEach(id => {
+                        if (data[id] && data[id].numero && data[id].numero > maxNum) maxNum = data[id].numero;
+                    });
+                    prossimoNumero = maxNum > 0 ? maxNum + 1 : Object.keys(data).length + 1;
+                }
+
+                const nuovoTicket = push(codaRef, {
+                    numero: prossimoNumero,
+                    nome: nome,
+                    cognome: cognome,
+                    telefono, delega: false, delegato: "",
+                    timestamp: serverTimestamp(), stato: 'riserva'
+                });
+
+                const nomeCompletoUI = `${cognome} ${nome}`;
+                localStorage.setItem('coda_id_utente', nuovoTicket.key);
+                localStorage.setItem('coda_nome_utente', nomeCompletoUI);
+                attivaModalitaAttesa(nuovoTicket.key, nomeCompletoUI);
+            }, { onlyOnce: true });
+        }
+
+        function attivaModalitaAttesa(idMioTicket, nome) {
+            document.getElementById('schermataForm').style.display = 'none';
+            document.getElementById('schermataPiena').style.display = 'none';
+			document.getElementById('testoAvvisoCompilazione').style.display = 'none';
+            document.getElementById('marioNome').innerText = nome;
+            document.getElementById('nomeUtenteIscritto').innerText = nome;
+            document.getElementById('schermataAttesa').style.display = 'block';
+
+            onValue(codaRef, (snapshot) => {
+                const data = snapshot.val();
+                if (!data || !data[idMioTicket]) {
+                    document.body.innerHTML = `<div class="card"><h2>Operazione Conclusa</h2><p>Pratica completata in cassa. Grazie!</p></div>`;
+                    localStorage.clear(); sessionStorage.clear(); return;
+                }
+                const mioOggetto = data[idMioTicket];
+                const mioStato = mioOggetto.stato || 'attesa';
+
+                if (mioStato === 'riserva') {
+                    document.getElementById('mioNumeroBiglietto').innerText = `In Lista di Riserva`;
+                    document.getElementById('personeDavanti').innerHTML = `<span style="font-size: 15px; color: #b45309;">Verrai chiamato nel caso in cui si liberi un posto.</span>`;
+                    return;
+                }
+
+                const arrayAttiva = Object.keys(data)
+                    .filter(id => data[id] && (data[id].stato || 'attesa') !== 'riserva')
+                    .map(id => ({ id, ...data[id] }))
+                    .sort((a, b) => a.timestamp - b.timestamp);
+
+                const numeroMioBiglietto = arrayAttiva.findIndex(p => p.id === idMioTicket) + 1;
+
+                if (mioStato === 'iscritto') {
+                    document.getElementById('schermataAttesa').style.display = 'none';
+                    document.getElementById('schermataChiamata').style.display = 'none';
+                    document.getElementById('schermataIscritto').style.display = 'block';
+                    return;
+                }
+                if (mioStato === 'chiamato') {
+                    document.getElementById('schermataAttesa').style.display = 'none';
+                    document.getElementById('schermataChiamata').style.display = 'block';
+                    document.getElementById('nomeChiamato').innerText = nome;
+                    document.getElementById('numeroChiamato').innerText = mioOggetto.numero || numeroMioBiglietto;
+                    return;
+                }
+				
+				// Se lo stato è 'attesa' o 'delay', mostra la schermata di attesa e nasconde quella di chiamata
+				document.getElementById('schermataChiamata').style.display = 'none';
+				document.getElementById('schermataAttesa').style.display = 'block';
+				document.getElementById('avvisoDelay').style.display = (mioStato === 'delay') ? 'block' : 'none';
+
+                let personeDavanti = 0;
+                arrayAttiva.forEach(item => {
+					const st = item.stato || 'attesa';
+					if (item.timestamp < mioOggetto.timestamp && (st === 'attesa' || st === 'chiamato' || st === 'delay')) {
+						personeDavanti += item.delega ? 2 : 1;
+					}
+				});
+
+                const numeroDb = mioOggetto.numero !== undefined ? mioOggetto.numero : numeroMioBiglietto;
+                document.getElementById('mioNumeroBiglietto').innerText = `Il tuo biglietto è il N° ${numeroDb}`;
+                document.getElementById('personeDavanti').innerHTML = personeDavanti === 0 ? `<span style="color: #16a34a; font-size: 24px;">Sei il prossimo! 🎯</span>` : `${personeDavanti} persone davanti`;
+            });
+        }
+    </script>
+</body>
+</html>

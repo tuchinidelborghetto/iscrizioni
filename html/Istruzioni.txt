@@ -1,0 +1,1 @@
+"python pubblica_pagine.py" per generare le app view su firebase una volta aggiornate le pagine html
