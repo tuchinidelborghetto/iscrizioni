@@ -814,8 +814,10 @@
                     </div>
                 </div>
 
-                <div id="boxContatoreFiltrato" class="box-contatore" style="display: none;">
-                    Iscritti filtrati trovati: <span id="totaleIscrittiFiltrati">0</span>
+                <div id="boxContatoreFiltrato" class="box-contatore" style="display: none; gap: 20px; flex-wrap: wrap;">
+                    <span>Totale trovati: <span id="totaleIscrittiFiltrati">0</span></span>
+                    <span style="color: #28a745;">Iscrizione Completa: <span id="totaleIscrizioneCompleta">0</span></span>
+                    <span style="color: #17a2b8;">Socio Sostenitore: <span id="totaleSocioSostenitore">0</span></span>
                 </div>
 
                 <div id="messaggioGuidaFiltrato" style="font-size: 14px; color: #666; text-align: center; margin: 20px 0; font-style: italic;">Seleziona un anno nel menu sopra per visualizzare l'elenco.</div>
@@ -3082,8 +3084,24 @@
 
                 renderizzaRigheTabellaFiltrata(risultati, cols);
 
+                // Calcolo suddiviso per tipologia di iscrizione
+                let countCompleta = 0;
+                let countSostenitore = 0;
+
+                risultati.forEach(r => {
+                    const tipo = String(r.tipo_iscrizione || "").trim().toLowerCase();
+                    if (tipo === "socio sostenitore") {
+                        countSostenitore++;
+                    } else if (tipo === "iscrizione completa") {
+                        countCompleta++;
+                    }
+                });
+
                 document.getElementById('totaleIscrittiFiltrati').textContent = risultati.length;
-                box.style.display = 'block'; 
+                document.getElementById('totaleIscrizioneCompleta').textContent = countCompleta;
+                document.getElementById('totaleSocioSostenitore').textContent = countSostenitore;
+
+                box.style.display = 'flex'; 
                 msg.style.display = 'none'; 
                 tab.style.display = 'table';
             } catch (e) { 
