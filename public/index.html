@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Tuchini del Borghetto - Area Riservata</title>
     
-    <!-- Firebase SDK v8 (compatibile con lo stile standard) -->
+    <!-- Firebase SDK v8 -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -59,18 +59,18 @@
         <h2>Accesso Riservato</h2>
         <p id="stato-msg">Verifica credenziali in corso...</p>
         <button id="btn-google" class="btn-login" style="display:none;" onclick="accediConGoogle()">Accedi con Google</button>
+        <button id="btn-logout" class="btn-login" style="display:none; background:#64748b; margin-top:12px;" onclick="cambiaAccount()">Cambia account Google</button>
         <div id="msg-errore" class="errore"></div>
     </div>
 
     <script>
-        // INCOLLA QUI IL TUO firebaseConfig DEL PROGETTO "db-iscrizioni"
         const firebaseConfig = {
-            apiKey: "LA_TUA_API_KEY",
-            authDomain: "db-iscrizioni.firebaseapp.com",
-            projectId: "db-iscrizioni",
-            storageBucket: "db-iscrizioni.appspot.com",
-            messagingSenderId: "...",
-            appId: "..."
+            apiKey: "AIzaSyCjfPICynrVSeeVr4ifXoBoWi74nVGEt5Q",
+            authDomain: "dbiscrizioni.firebaseapp.com",
+            projectId: "dbiscrizioni",
+            storageBucket: "dbiscrizioni.firebasestorage.app",
+            messagingSenderId: "803347064813",
+            appId: "1:803347064813:web:430a3fc4d0d1a3aa72e9e4"
         };
 
         firebase.initializeApp(firebaseConfig);
@@ -79,9 +79,17 @@
 
         function accediConGoogle() {
             const provider = new firebase.auth.GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: 'select_account' });
             auth.signInWithPopup(provider).catch(err => {
                 mostraErrore("Errore durante il login: " + err.message);
             });
+        }
+
+        async function cambiaAccount() {
+            await auth.signOut();
+            document.getElementById("msg-errore").style.display = "none";
+            document.getElementById("btn-logout").style.display = "none";
+            accediConGoogle();
         }
 
         function mostraErrore(testo) {
@@ -90,7 +98,11 @@
             el.style.display = "block";
         }
 
-        // Funzione globale che le pagine caricate possono chiamare per cambiare vista o aprirla in nuova scheda
+        window.eseguiLogout = async function() {
+            await auth.signOut();
+            window.location.href = window.location.pathname;
+        };
+
         window.apriPaginaRiservata = async function(nomePagina, nuovaScheda = false) {
             if (nuovaScheda) {
                 window.open("?view=" + encodeURIComponent(nomePagina), "_blank");
@@ -99,17 +111,20 @@
             try {
                 const snap = await db.collection("app_views").doc(nomePagina).get();
                 if (!snap.exists) {
-                    alert("Pagina '" + nomePagina + "' non trovata.");
+                    alert("Pagina '" + nomePagina + "' non trovata su Firestore.");
                     return;
                 }
                 const dati = snap.data();
 
-                // Sostituisce l'intero documento HTML con quello scaricato da Firestore
+                if (!dati.html || dati.html.trim() === "") {
+                    alert("Il documento '" + nomePagina + "' su Firestore ha il campo 'html' vuoto!");
+                    return;
+                }
+
                 document.open();
                 document.write(dati.html);
                 document.close();
 
-                // Se c'è un file JS separato salvato nel campo 'js', lo inietta ed esegue
                 if (dati.js && dati.js.trim() !== "") {
                     setTimeout(() => {
                         const s = document.createElement("script");
@@ -119,27 +134,56 @@
                 }
             } catch (err) {
                 console.error(err);
-                document.getElementById("stato-msg").textContent = "Accesso negato.";
-                mostraErrore("Il tuo account non è abilitato ad accedere al gestionale.");
+                document.getElementById("stato-msg").textContent = "Accesso negato (" + (auth.currentUser?.email || "") + ").";
+                mostraErrore("Questo account non è abilitato ad accedere al gestionale.");
+                document.getElementById("btn-logout").style.display = "block";
             }
         };
 
-        // Controllo automatico dello stato di login
         auth.onAuthStateChanged(async (user) => {
             if (!user) {
                 document.getElementById("stato-msg").textContent = "Effettua l'accesso per continuare.";
                 document.getElementById("btn-google").style.display = "block";
+                document.getElementById("btn-logout").style.display = "none";
                 return;
             }
 
-            document.getElementById("stato-msg").textContent = "Caricamento area riservata...";
+            document.getElementById("stato-msg").textContent = "Verifica profilo in corso...";
             document.getElementById("btn-google").style.display = "none";
 
-            // Controlla se nell'URL c'è ?view=adulti (es. apertura in nuova scheda), altrimenti carica il menu ("menu")
-            const params = new URLSearchParams(window.location.search);
-            const vistaRichiesta = params.get("view") || "menu";
-            
-            await window.apriPaginaRiservata(vistaRichiesta, false);
+            try {
+                const email = user.email.trim().toLowerCase();
+                const userSnap = await db.collection("utenti").doc(email).get();
+
+                if (!userSnap.exists || userSnap.data().attivo !== true) {
+                    throw new Error("Utente non attivo o non censito");
+                }
+
+                const profilo = userSnap.data();
+                const ruolo = (profilo.ruolo || "user").trim().toLowerCase();
+                window.profiloUtenteCorrente = profilo;
+
+                const params = new URLSearchParams(window.location.search);
+                let vistaTarget = params.get("view");
+
+                if (!vistaTarget) {
+                    if (profilo.home) {
+                        vistaTarget = profilo.home;
+                    } else if (ruolo === "admin") {
+                        vistaTarget = "menu_admin";
+                    } else {
+                        vistaTarget = "menu_user";
+                    }
+                }
+
+                await window.apriPaginaRiservata(vistaTarget, false);
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById("stato-msg").textContent = "Accesso negato (" + user.email + ").";
+                mostraErrore("Questo account non è abilitato ad accedere al gestionale.");
+                document.getElementById("btn-logout").style.display = "block";
+            }
         });
     </script>
 </body>
