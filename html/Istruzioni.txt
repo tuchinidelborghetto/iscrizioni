@@ -1,1 +1,7 @@
 "python pubblica_pagine.py" per generare le app view su firebase una volta aggiornate le pagine html
+
+commit termonucleare:
+    git add -A
+    git commit -m "text"
+    git push
+
